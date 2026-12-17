@@ -11,8 +11,16 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Install CPU-only PyTorch first so pip does not pull the ~2 GB CUDA wheels
-RUN pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+# Install CPU-only PyTorch first so pip does not pull the ~2 GB CUDA wheels.
+# PyPI is added as an extra index because the PyTorch CPU index does not mirror
+# every dependency (typing-extensions, sympy, ...); --prefer-binary keeps pip on
+# wheels instead of falling back to source builds that need flit_core.
+RUN pip install --upgrade pip \
+    && pip install \
+        --index-url https://download.pytorch.org/whl/cpu \
+        --extra-index-url https://pypi.org/simple \
+        --prefer-binary \
+        torch torchvision
 
 COPY requirements.txt .
 RUN pip install -r requirements.txt
