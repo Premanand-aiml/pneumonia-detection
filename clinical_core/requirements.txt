@@ -1,0 +1,24 @@
+# Core inference stack
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.24.0
+Pillow>=10.0.0
+
+# Medical imaging + preprocessing
+pydicom>=2.4.0
+opencv-python-headless>=4.8.0
+
+# API
+fastapi>=0.100.0
+uvicorn>=0.23.0
+python-multipart>=0.0.6
+gunicorn>=21.0.0
+
+# Training / evaluation utilities
+pandas>=2.0.0
+scikit-learn>=1.3.0
+matplotlib>=3.7.0
+tqdm>=4.65.0
+
+# Optional chest X-ray validator (set ENABLE_CLIP=false to skip loading it)
+open-clip-torch>=2.20.0

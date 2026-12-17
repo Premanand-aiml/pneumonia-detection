@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: pneumonia-detection
+    runtime: docker
+    rootDir: clinical_core
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENABLE_CLIP
+        value: "false"

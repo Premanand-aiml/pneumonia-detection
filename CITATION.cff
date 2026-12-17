@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the accompanying paper."
+title: "Pneumonia Detection from Chest X-Rays using DenseNet-121"
+type: software
+authors:
+  - family-names: Gawali
+    given-names: Premanand
+  - family-names: Dholwade
+    given-names: Shreedhar
+  - family-names: Bhanvase
+    given-names: Kalpesh
+  - family-names: Yadav
+    given-names: Vishal
+repository-code: "https://github.com/Premanand-aiml/pneumonia-detection"
+license: MIT
+keywords:
+  - chest x-ray
+  - pneumonia detection
+  - deep learning
+  - densenet-121
+  - medical imaging
+  - grad-cam
+preferred-citation:
+  type: article
+  title: "Deep Learning-Based Pneumonia Detection from Chest X-Rays Using DenseNet-121"
+  authors:
+    - family-names: Dholwade
+      given-names: Shreedhar
+    - family-names: Bhanvase
+      given-names: Kalpesh
+    - family-names: Gawali
+      given-names: Premanand
+    - family-names: Yadav
+      given-names: Vishal
+  journal: "International Research Journal of Modernization in Engineering Technology and Science (IRJMETS)"
+  issn: "2582-5208"
+  year: 2026
+  month: 4
+  url: "https://www.irjmets.com/paperdetail.php?paperId=beae9a5e7e0e51ba28a5889f383afa76"

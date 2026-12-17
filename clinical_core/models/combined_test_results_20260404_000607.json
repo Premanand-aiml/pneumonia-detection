@@ -1,0 +1,138 @@
+{
+  "Pneumonia/Infiltrate": {
+    "recall": 0.982051282051282,
+    "precision": 0.7929606625258799,
+    "f1": 0.877434135166094,
+    "tp": 383,
+    "fp": 100,
+    "fn": 7,
+    "tn": 134
+  },
+  "Aortic enlargement": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "tn": 623
+  },
+  "Cardiomegaly": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 9,
+    "fn": 0,
+    "tn": 615
+  },
+  "Cardiomediastinal Border": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 70,
+    "fn": 0,
+    "tn": 554
+  },
+  "SubQ emphysema": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 3,
+    "fn": 0,
+    "tn": 621
+  },
+  "Fracture": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 10,
+    "fn": 0,
+    "tn": 614
+  },
+  "Tuberculosis": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 9,
+    "fn": 0,
+    "tn": 615
+  },
+  "Hiatal Hernia": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 26,
+    "fn": 0,
+    "tn": 598
+  },
+  "ILD": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 13,
+    "fn": 0,
+    "tn": 611
+  },
+  "Pneumothorax": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 21,
+    "fn": 0,
+    "tn": 603
+  },
+  "Pleural Effusion": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 25,
+    "fn": 0,
+    "tn": 599
+  },
+  "Atelectasis": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 30,
+    "fn": 0,
+    "tn": 594
+  },
+  "No Finding": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "tn": 623
+  },
+  "Other lesion": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 35,
+    "fn": 0,
+    "tn": 589
+  },
+  "Mediastinal Shift": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 292,
+    "fn": 0,
+    "tn": 332
+  },
+  "loss": 0.6096181273460388
+}
