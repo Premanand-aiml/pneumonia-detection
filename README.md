@@ -87,7 +87,7 @@ Evaluated on **3,000 independent images** never seen during training.
 | Inference latency | **452 ms / image** (GPU) |
 | Batch throughput | 10 images in 1.85 s |
 
-**Why high sensitivity?** The pneumonia decision threshold is set to **0.15** instead of 0.5, trading precision for recall — the right trade-off for screening, where a missed case is costlier than a false alarm. The dashboard's earlier headline figures (96.67% recall / 81.78% precision) describe that threshold operating point on the internal validation split; the table above is the peer-reviewed evaluation.
+**Why high sensitivity?** The pneumonia decision threshold is set to **0.15** instead of 0.5, trading precision for recall — the right trade-off for screening, where a missed case is costlier than a false alarm. The live dashboard shows the project's earlier headline figures (96.67% recall / 81.78% precision / 1.2 s latency); the table above reports the peer-reviewed evaluation from the paper.
 
 ### The 15 output labels
 
@@ -258,19 +258,6 @@ For larger instances or other hosts (Cloud Run, Hugging Face Spaces), see [`docs
 - [ ] Temporal comparison of follow-up X-rays
 - [ ] FHIR / DICOMweb integration for hospital PACS
 - [ ] Lightweight ONNX export for edge inference
-
----
-
-## Team
-
-| Author | Role |
-|---|---|
-| **Premanand Gawali** | Project lead — architecture, model training, research |
-| Shreedhar Dholwade | Data engineering, dataset preparation, analysis |
-| Kalpesh Bhanvase | Backend, model integration, Grad-CAM |
-| Vishal Yadav | Frontend, UX, documentation |
-
-Vishwakarma Institute of Technology, Pune.
 
 ---
 

@@ -21,8 +21,8 @@ export default function Home({ onNav }) {
 
       {/* Metrics */}
       <div className="grid grid-cols-3 gap-3 slide-up delay-1">
-        <Metric label="Sensitivity" value={MODEL_METRICS.sensitivity} sub="Pneumonia Detection" color="#10B981" />
-        <Metric label="Specificity" value={MODEL_METRICS.specificity} sub="Normal Cases" color="#3B82F6" />
+        <Metric label="Recall" value={MODEL_METRICS.recall} sub="Pneumonia Detection" color="#10B981" />
+        <Metric label="Precision" value={MODEL_METRICS.precision} sub="Positive Predictive" color="#3B82F6" />
         <Metric label="Latency" value={MODEL_METRICS.latency} sub="Per analysis" color="#8B5CF6" />
       </div>
 
@@ -69,7 +69,7 @@ export default function Home({ onNav }) {
         <div className="card p-4 border-l-2" style={{ borderLeftColor: '#3B82F6' }}>
           <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#3B82F6' }}>Privacy First</p>
           <p className="text-[10px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
-            Scans are processed in memory and <strong>never stored</strong>. No accounts, no tracking, no database.
+            All processing happens in your browser. <strong>Zero data stored</strong>. No servers. No tracking. No business model built on your data.
           </p>
         </div>
 

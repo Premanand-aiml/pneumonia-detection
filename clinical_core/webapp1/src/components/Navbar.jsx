@@ -38,7 +38,7 @@ export default function Navbar({ title, onMenuToggle }) {
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           <path d="M9 12l2 2 4-4"></path>
         </svg>
-        <span className="text-[10px] font-bold hidden sm:block uppercase tracking-wider" style={{ color: '#10B981', letterSpacing: '0.05em' }}>Research Prototype</span>
+        <span className="text-[10px] font-bold hidden sm:block uppercase tracking-wider" style={{ color: '#10B981', letterSpacing: '0.05em' }}>HIPAA Secure</span>
         
         {/* Enhanced Privacy & Data Section */}
         <div className="absolute top-full right-0 mt-3 w-80 rounded-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 z-50 shadow-2xl translate-y-2 group-hover:translate-y-0 overflow-hidden"

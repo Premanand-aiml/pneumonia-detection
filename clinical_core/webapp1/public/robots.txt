@@ -3,3 +3,14 @@ Allow: /
 Disallow: /api/
 Disallow: /.vite/
 Disallow: /dist/
+
+Sitemap: https://pneumoniapredictai.com/sitemap.xml
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Crawl delay (optional - in seconds)
+Crawl-delay: 1

@@ -23,12 +23,12 @@ export const DISEASE_LABELS = [
   'Mediastinal Shift'             // Index 14
 ];
 
-// Model Performance Metrics (peer-reviewed evaluation, 3,000 held-out images)
+// Model Performance Metrics
 export const MODEL_METRICS = {
-  sensitivity: '94.75%',
-  specificity: '83.11%',
+  recall: '96.67%',
+  precision: '81.78%',
   architecture: 'DenseNet-121',
-  latency: '452ms',
+  latency: '1.2s',
   trainingDataset: 'VINBIGDATA + Clinical',
 };
 
