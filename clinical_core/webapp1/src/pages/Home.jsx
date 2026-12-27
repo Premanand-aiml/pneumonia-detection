@@ -1,4 +1,4 @@
-import { MODEL_METRICS, DISEASE_LABELS, DISEASE_ICONS } from '../config/api';
+import { MODEL_METRICS } from '../config/api';
 
 export default function Home({ onNav }) {
   return (
@@ -7,23 +7,32 @@ export default function Home({ onNav }) {
       {/* Hero */}
       <div className="slide-up text-center pt-6">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-6 text-xs font-medium"
-          style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)', color: '#10B981' }}>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot" />
-          Model Online · DenseNet-121
+          style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.25)', color: '#F59E0B' }}>
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-dot" />
+          Research Prototype · DenseNet-121
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3" style={{ color: 'var(--text-1)' }}>
-          Pneumonia Predict AI Suite
+          Pneumonia Predict AI
         </h1>
         <p className="text-sm leading-relaxed max-w-md mx-auto" style={{ color: 'var(--text-3)' }}>
-          Clinical-grade chest X-ray analysis. Upload a scan and receive an AI-powered diagnosis in seconds.
+          A research prototype for 15-label chest X-ray analysis with Grad-CAM heatmaps.
+          Not a medical device and not clinically validated.
         </p>
       </div>
 
       {/* Metrics */}
       <div className="grid grid-cols-3 gap-3 slide-up delay-1">
-        <Metric label="Recall" value={MODEL_METRICS.recall} sub="Pneumonia Detection" color="#10B981" />
-        <Metric label="Precision" value={MODEL_METRICS.precision} sub="Positive Predictive" color="#3B82F6" />
-        <Metric label="Latency" value={MODEL_METRICS.latency} sub="Per analysis" color="#8B5CF6" />
+        <Metric label="Recall" value={MODEL_METRICS.recall} sub="Startup-log figure (thr 0.15)" color="#10B981" />
+        <Metric label="Precision" value={MODEL_METRICS.precision} sub="Startup-log figure (thr 0.15)" color="#3B82F6" />
+        <Metric label="Latency" value={MODEL_METRICS.latency} sub="Project-reported" color="#8B5CF6" />
+      </div>
+
+      <div className="card p-3 text-center slide-up delay-2">
+        <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
+          <strong style={{ color: 'var(--text-1)' }}>Paper-reported held-out results:</strong> 94.75% sensitivity ·
+          83.11% specificity · 74.52% precision · 0.8343 F1 at threshold 0.30 on 3,000 images
+          (as reported in the co-authored paper; not independently reproduced here).
+        </p>
       </div>
 
       {/* Analysis Type Selection */}
@@ -38,7 +47,7 @@ export default function Home({ onNav }) {
             iconBg="rgba(239,68,68,0.12)"
             iconColor="#EF4444"
             title="Pneumonia Detection"
-            description="Specialized pneumonia analysis with fast batch processing or detailed Grad-CAM heatmap."
+            description="Fast batch scoring (up to 10 images) or detailed single-image analysis with Grad-CAM heatmap."
             pill="Pneumonia Focus"
             pillColor="#EF4444"
             onClick={() => onNav('pneumonia')}
@@ -49,87 +58,91 @@ export default function Home({ onNav }) {
             iconBg="rgba(59,130,246,0.12)"
             iconColor="#3B82F6"
             title="15 Diseases Panel"
-            description="Multi-disease detection across all 15 pathologies with detailed confidence scoring."
-            pill="15 Diseases"
+            description="View the model's sigmoid score for each of the 15 output labels."
+            pill="15 Outputs"
             pillColor="#3B82F6"
             onClick={() => onNav('diseases')}
           />
         </div>
       </div>
 
-      {/* Why We're Legit - Research Credibility */}
+      {/* Research notes */}
       <div className="grid sm:grid-cols-2 gap-3 slide-up delay-4">
         <div className="card p-4 border-l-2" style={{ borderLeftColor: '#10B981' }}>
-          <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#10B981' }}>Real Validation</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#10B981' }}>Paper-Reported Evaluation</p>
           <p className="text-[10px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
-            Tested on <strong>3,000 independent X-rays</strong> never seen during training. No inflated metrics—just rigorous, honest validation.
+            The co-authored paper reports <strong>94.75% sensitivity / 83.11% specificity</strong> at threshold 0.30 on 3,000 held-out images.
+            These results have not been independently reproduced in this repository.
           </p>
         </div>
-        
+
         <div className="card p-4 border-l-2" style={{ borderLeftColor: '#3B82F6' }}>
-          <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#3B82F6' }}>Privacy First</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#3B82F6' }}>Privacy-Minded Demo</p>
           <p className="text-[10px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
-            All processing happens in your browser. <strong>Zero data stored</strong>. No servers. No tracking. No business model built on your data.
+            Uploaded images are sent to the demo's FastAPI backend and processed in memory. No accounts, no database,
+            and no analytics scripts. <strong>Do not upload real patient data.</strong>
           </p>
         </div>
 
         <div className="card p-4 border-l-2" style={{ borderLeftColor: '#8B5CF6' }}>
           <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#8B5CF6' }}>Transparent Training</p>
           <p className="text-[10px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
-            DenseNet-121 architecture trained on combined dataset. Published metrics. No hidden claims. Built for education & research.
+            DenseNet-121 fine-tuned on a combined dataset of 20,216 images. Metrics, committed evaluation artifacts,
+            and limitations are documented in the repository.
           </p>
         </div>
 
         <div className="card p-4 border-l-2" style={{ borderLeftColor: '#F59E0B' }}>
           <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#F59E0B' }}>Honest Limitations</p>
           <p className="text-[10px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
-            We're clear about what we are: <strong>an AI tool</strong>, not a doctor. Always verify with qualified radiologists.
+            This is a research prototype, not a diagnostic tool or a medical device. It is not clinically validated or FDA-cleared,
+            and its outputs can be wrong.
           </p>
         </div>
 
         <div className="card p-4 border-l-2" style={{ borderLeftColor: '#06B6D4' }}>
-          <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#06B6D4' }}>Doctor Upload Guide</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#06B6D4' }}>Input Formats</p>
           <p className="text-[10px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
-            Share this link with doctors. They can upload <strong>JPG, PNG, DICOM (.dcm/.dicom)</strong> from Fast, Detailed, or 15-Disease Panel.
+            JPG, PNG, and DICOM (.dcm/.dicom) files can be used in the Fast batch, Detailed Grad-CAM,
+            and 15-Output views.
           </p>
         </div>
 
         <div className="card p-4 border-l-2" style={{ borderLeftColor: '#22C55E' }}>
-          <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#22C55E' }}>Live API Capabilities</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#22C55E' }}>API & Health</p>
           <p className="text-[10px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
-            Developers can verify supported formats at <strong>/capabilities</strong> and health status at <strong>/health</strong>.
+            Backend status is available at <strong>/health</strong>, supported formats at <strong>/capabilities</strong>,
+            and interactive API docs at <strong>/docs</strong>.
           </p>
         </div>
       </div>
 
-      {/* Important Use Cases & Limitations */}
+      {/* Intended use & limitations */}
       <div className="slide-up delay-4 pb-4 space-y-3 border-t border-white/10 pt-6">
         <div className="grid sm:grid-cols-2 gap-3">
-          {/* Intended Use */}
           <div className="p-3.5 rounded-lg bg-emerald-500/5 border border-emerald-500/20">
             <p className="text-[11px] font-bold text-emerald-400 uppercase tracking-widest mb-2">Intended Use</p>
             <ul className="text-[10px] space-y-1" style={{ color: 'var(--text-3)' }}>
-              <li>• Research & training purposes</li>
-              <li>• Radiologist diagnostic assistance</li>
-              <li>• Patient education & awareness</li>
-              <li>• Model validation & testing</li>
+              <li>• Research & education</li>
+              <li>• Model debugging & heatmap exploration</li>
+              <li>• Studying medical AI limitations</li>
+              <li>• Not for clinical diagnosis or patient care</li>
             </ul>
           </div>
 
-          {/* Important Limitations */}
           <div className="p-3.5 rounded-lg bg-amber-500/5 border border-amber-500/20">
             <p className="text-[11px] font-bold text-amber-400 uppercase tracking-widest mb-2">Important Limitations</p>
             <ul className="text-[10px] space-y-1" style={{ color: 'var(--text-3)' }}>
-              <li>• Requires professional radiologist review</li>
-              <li>• Not a replacement for clinical diagnosis</li>
-              <li>• Performance varies with image quality</li>
-              <li>• Not officially FDA/HIPAA authorized</li>
+              <li>• Not a medical device; not clinically validated</li>
+              <li>• Outputs are statistical scores, not diagnoses</li>
+              <li>• Performance varies with image quality and population</li>
+              <li>• CLIP input check is disabled on the public demo</li>
             </ul>
           </div>
         </div>
 
         <p className="text-[10px] text-center leading-relaxed px-2 py-3 rounded-lg bg-white/5" style={{ color: 'var(--text-3)' }}>
-          <span style={{ color: '#F59E0B' }} className="font-semibold">Always consult qualified healthcare professionals</span> before making clinical decisions based on AI results.
+          <span style={{ color: '#F59E0B' }} className="font-semibold">For research and educational use only</span> — do not use model outputs for clinical decisions.
         </p>
       </div>
     </div>
@@ -177,11 +190,4 @@ function ModeCard({ icon, iconBg, iconColor, title, description, pill, pillColor
       </div>
     </button>
   );
-}
-
-function BoltIcon() {
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>;
-}
-function ScopeIcon() {
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>;
 }

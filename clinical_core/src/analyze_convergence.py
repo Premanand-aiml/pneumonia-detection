@@ -145,7 +145,7 @@ def analyze_training_convergence():
         "Need more data?": "MAYBE - 15,000 images is good, but ensure data quality",
         "Need better augmentation?": "MAYBE - current augmentation is basic",
         "Need different loss function?": "YES - BCEWithLogitsLoss doesn't handle imbalance well",
-        "Ready for clinical deployment?": "NO - Need 70%+ pneumonia recall first",
+        "Ready for clinical deployment?": "NO - research prototype only; not clinically validated",
         "Ready for next step?": "YES - Either threshold fix or retraining with class weights"
     }
     

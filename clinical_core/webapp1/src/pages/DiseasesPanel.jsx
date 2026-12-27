@@ -2,6 +2,15 @@ import { useState, useRef } from 'react';
 import { DISEASE_LABELS } from '../config/api';
 import { API_BASE_URL } from '../config/api';
 
+function bandLabel(stage) {
+  const s = (stage || '').toLowerCase();
+  if (s.includes('early')) return 'API probability band: 0.15–0.40 (heuristic)';
+  if (s.includes('moderate')) return 'API probability band: 0.40–0.65 (heuristic)';
+  if (s.includes('severe')) return 'API probability band: 0.65–0.85 (heuristic)';
+  if (s.includes('critical')) return 'API probability band: ≥ 0.85 (heuristic)';
+  return 'API probability band: below threshold (< 0.15)';
+}
+
 function isSupportedXrayFile(file) {
   if (!file) return false;
   const name = (file.name || '').toLowerCase();
@@ -36,7 +45,6 @@ export default function DiseasesPanel({ onBack }) {
     const fd = new FormData();
     fd.append('file', file);
     try {
-      await new Promise((r) => setTimeout(r, 2000));
       const res = await fetch(`${API_BASE_URL}/predict_dicom`, { method: 'POST', body: fd });
       const data = await res.json();
       console.log('🔵 DiseasesPanel API Response:', data);
@@ -106,13 +114,13 @@ function IntroView({ onStart, onBack }) {
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-6 text-xs font-medium"
           style={{ background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.2)', color: '#3B82F6' }}>
           <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
-          Multi-Disease Detection
+          15-Label Panel
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3" style={{ color: 'var(--text-1)' }}>
-          📋 15 Detectable Diseases
+          📋 15 Chest X-Ray Output Labels
         </h1>
         <p className="text-sm leading-relaxed max-w-md mx-auto" style={{ color: 'var(--text-3)' }}>
-          Our AI model can detect and analyze 15 different chest X-ray pathologies in a single scan
+          The model returns an independent sigmoid score for each of 15 chest X-ray labels from a single image.
         </p>
       </div>
 
@@ -126,9 +134,9 @@ function IntroView({ onStart, onBack }) {
       {/* Info Section */}
       <div className="slide-up card p-4" style={{ background: 'rgba(59,130,246,0.05)', border: '1px solid rgba(59,130,246,0.15)' }}>
         <p className="text-sm leading-relaxed" style={{ color: 'var(--text-2)' }}>
-          <span className="font-semibold" style={{ color: 'var(--text-1)' }}>📚 About Multi-Disease Detection:</span>{' '}
-          Upload any chest X-ray to receive comprehensive analysis of all 15 pathologies. 
-          Each disease gets an individual confidence score from 0-100%.
+          <span className="font-semibold" style={{ color: 'var(--text-1)' }}>📚 About the 15-label output:</span>{' '}
+          Upload a chest X-ray to view the model's raw sigmoid score for each of the 15 labels (0–100%).
+          These are statistical model outputs, not calibrated probabilities or medical diagnoses.
         </p>
       </div>
 
@@ -216,9 +224,9 @@ function UploadView({ file, preview, onFileChange, error, setError, onRun }) {
             style={{ background: 'rgba(59,130,246,0.12)', color: '#3B82F6' }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /></svg>
           </div>
-          <h1 className="text-lg font-bold" style={{ color: 'var(--text-1)' }}>Disease Panel Analysis</h1>
+          <h1 className="text-lg font-bold" style={{ color: 'var(--text-1)' }}>15-Label Panel Analysis</h1>
         </div>
-        <p className="text-sm" style={{ color: 'var(--text-3)' }}>Upload a chest X-ray to analyze all 15 detectable diseases</p>
+        <p className="text-sm" style={{ color: 'var(--text-3)' }}>Upload a chest X-ray to view model scores for all 15 labels</p>
       </div>
 
       {!file ? (
@@ -291,7 +299,7 @@ function UploadView({ file, preview, onFileChange, error, setError, onRun }) {
 
       <button onClick={onRun} disabled={!file} className="btn-green w-full justify-center py-3 text-sm">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        Analyze All Diseases
+        Score All 15 Labels
       </button>
     </div>
   );
@@ -306,8 +314,8 @@ function LoadingView() {
         <div className="absolute inset-2 rounded-full border border-transparent border-t-blue-400/40 spin" style={{ animationDuration: '0.7s' }} />
       </div>
       <div className="text-center">
-        <p className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>Analyzing 15 diseases…</p>
-        <p className="text-xs mt-1" style={{ color: 'var(--text-3)' }}>DenseNet-121 · Multi-disease inference</p>
+        <p className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>Scoring 15 labels…</p>
+        <p className="text-xs mt-1" style={{ color: 'var(--text-3)' }}>DenseNet-121 · 15 independent sigmoid outputs</p>
       </div>
     </div>
   );
@@ -330,8 +338,8 @@ function ResultsView({ result, preview, onBack }) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold" style={{ color: 'var(--text-1)' }}>All 15 Diseases Analysis</h2>
-          <p className="text-xs mt-0.5" style={{ color: 'var(--text-3)' }}>Comprehensive multi-disease detection</p>
+          <h2 className="text-lg font-bold" style={{ color: 'var(--text-1)' }}>All 15 Label Scores</h2>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--text-3)' }}>Research prototype output · raw sigmoid scores</p>
         </div>
         <button onClick={onBack} className="text-xs py-2 px-3 rounded-lg transition-all" style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-2)' }}>
           ← New Analysis
@@ -373,7 +381,7 @@ function ResultsView({ result, preview, onBack }) {
               </div>
               {pctNum > 15 && (
                 <p className="text-[10px] mt-2" style={{ color: 'var(--text-3)' }}>
-                  {pctNum > 50 ? '⚠️ HIGH' : pctNum > 25 ? '⚡ MEDIUM' : '✓ LOW'} Confidence
+                  {pctNum > 50 ? 'High score' : pctNum > 25 ? 'Medium score' : 'Low score'}
                 </p>
               )}
             </div>
@@ -384,13 +392,13 @@ function ResultsView({ result, preview, onBack }) {
       {/* Summary */}
       {result.pneumonia_confidence && (
         <div className="card p-4" style={{ background: result.pneumonia_confidence > 0.15 ? 'rgba(239, 68, 68, 0.05)' : 'rgba(16, 185, 129, 0.05)', border: `1px solid ${result.pneumonia_confidence > 0.15 ? 'rgba(239, 68, 68, 0.25)' : 'rgba(16, 185, 129, 0.25)'}` }}>
-          <p className="text-xs font-semibold mb-2" style={{ color: 'var(--text-3)' }}>Primary Finding</p>
+          <p className="text-xs font-semibold mb-2" style={{ color: 'var(--text-3)' }}>Pneumonia/Infiltrate label (demo threshold 0.15)</p>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-lg font-bold" style={{ color: result.pneumonia_confidence > 0.15 ? '#EF4444' : '#10B981' }}>
-                {result.pneumonia_confidence > 0.15 ? '🔴 Pneumonia Detected' : '✅ No Pneumonia'}
+                {result.pneumonia_confidence > 0.15 ? 'Above threshold' : 'Below threshold'}
               </p>
-              <p className="text-xs mt-1" style={{ color: 'var(--text-3)' }}>{result.stage}</p>
+              <p className="text-xs mt-1" style={{ color: 'var(--text-3)' }}>{bandLabel(result.stage)}</p>
             </div>
             <div className="text-right">
               <p className="text-2xl font-bold" style={{ color: result.pneumonia_confidence > 0.15 ? '#EF4444' : '#10B981' }}>

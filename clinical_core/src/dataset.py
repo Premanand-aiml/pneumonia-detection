@@ -9,7 +9,7 @@ from torchvision import transforms
 
 class VinDrCXRDataset(Dataset):
     """
-    Clinical-grade PyTorch Dataset for VinDr-CXR.
+    PyTorch Dataset loader for VinDr-CXR annotations.
     Parses DICOM images and matches them with manual radiologist annotations.
     """
     def __init__(self, csv_file, img_dir, transform=None):

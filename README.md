@@ -2,9 +2,9 @@
 
 # 🫁 Pneumonia Detection — DenseNet-121 Chest X-Ray AI
 
-**Multi-pathology chest X-ray screening with explainable Grad-CAM heatmaps**
+**15-label chest X-ray research prototype with Grad-CAM attention maps**
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://pneumonia-detection.onrender.com)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://pneumonia-detection-8l1f.onrender.com)
 [![Paper](https://img.shields.io/badge/Paper-IRJMETS%202026-blue?style=for-the-badge)](https://www.irjmets.com/paperdetail.php?paperId=beae9a5e7e0e51ba28a5889f383afa76)
 
 [![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -20,26 +20,28 @@
 
 ## Overview
 
-A full-stack, research-grade system that analyses chest radiographs and returns a **15-label pathology report** with **Grad-CAM explanations** in under a second.
+A full-stack **research prototype** that analyses chest radiographs and returns a **15-label pathology report** with **Grad-CAM explanations**.
 
 - **Model:** fine-tuned **DenseNet-121** (15-output multi-label head, 224×224 input)
-- **Sensitivity:** **94.75%** on 3,000 held-out images
-- **Explainability:** Grad-CAM heatmaps over the lung fields
+- **Sensitivity:** **94.75%** on 3,000 held-out images, *as reported in the co-authored paper* (see [Model performance](#model-performance) for threshold context)
+- **Explainability:** Grad-CAM heatmaps over the image
 - **Inputs:** DICOM (`.dcm`, `.dicom`), PNG, JPG
-- **Outputs:** per-disease confidence scores, severity staging, heatmap, downloadable PDF report
-- **UI:** dark-mode React dashboard with single-image and batch (10-image) screening
+- **Outputs:** per-disease sigmoid scores, a heuristic probability-band label, heatmap, downloadable PDF summary
+- **UI:** dark-mode React dashboard with single-image and batch (10-image) analysis
 
-> ⚠️ **Research prototype — not a medical device.** Every prediction must be reviewed by a qualified radiologist.
+> ⚠️ **Research prototype — not a medical device and not clinically validated.** Predictions are statistical model outputs, not diagnoses, and must not be used for clinical decisions.
+
+> ℹ️ **Live demo:** hosted on Render's free tier (`ENABLE_CLIP=false`), so the first request after inactivity can take up to ~1 minute to wake.
 
 ---
 
 ## Screenshots
 
-| Home | 15-Disease Panel |
+| Home | 15-Label Panel |
 |:---:|:---:|
 | ![Home](docs/screenshots/01-home.png) | ![15 diseases](docs/screenshots/02-diseases.png) |
 
-| Batch Screening | Detailed Analysis + Grad-CAM |
+| Batch Scoring | Detailed Analysis + Grad-CAM |
 |:---:|:---:|
 | ![Batch analysis](docs/screenshots/03-fast-analysis.png) | ![Detailed analysis](docs/screenshots/04-detailed-analysis.png) |
 
@@ -74,9 +76,9 @@ The FastAPI service also serves the compiled React bundle, so **one container = 
 
 ## Model performance
 
-Evaluated on **3,000 independent images** never seen during training.
+The headline metrics below are **as reported in the co-authored IRJMETS paper (April 2026)**, evaluated by the authors on 3,000 held-out images. They have **not been independently reproduced** by the evaluation artifacts committed to this repository.
 
-| Metric | Value |
+| Metric | Paper-reported value |
 |---|---:|
 | Sensitivity (recall) | **94.75%** |
 | Specificity | **83.11%** |
@@ -84,10 +86,18 @@ Evaluated on **3,000 independent images** never seen during training.
 | F1-score | **0.8343** |
 | AUC-ROC | **0.9235** |
 | Accuracy | **87.10%** |
-| Inference latency | **452 ms / image** (GPU) |
-| Batch throughput | 10 images in 1.85 s |
+| Inference latency (GPU, paper) | **452 ms / image**; 10 images in 1.85 s |
 
-**Why high sensitivity?** The pneumonia decision threshold is set to **0.15** instead of 0.5, trading precision for recall — the right trade-off for screening, where a missed case is costlier than a false alarm. The live dashboard shows the project's earlier headline figures (96.67% recall / 81.78% precision / 1.2 s latency); the table above reports the peer-reviewed evaluation from the paper.
+**Threshold context.** The paper's threshold analysis reports two operating points on the pneumonia head:
+
+| Pneumonia threshold | Sensitivity | Specificity | Precision | F1 |
+|---:|---:|---:|---:|---:|
+| 0.15 | 96.89% | 76.45% | 70.34% | 0.816 |
+| 0.30 | 94.75% | 83.11% | 74.52% | 0.834 |
+
+The paper selected 0.15 to favour recall. The live app also defaults to `PNEUMONIA_THRESHOLD=0.15` and uses heuristic probability bands (not clinical staging) for display. At startup the app logs the project's earlier training-report figures (**96.67% recall / 81.78% precision / 1.2 s latency**); those are project-reported numbers, separate from the paper's held-out results.
+
+**About the committed evaluation files.** The JSON files under `clinical_core/evaluation_results/` are intermediate threshold-0.5 development runs (several classes have zero recall), and `clinical_core/models/combined_test_results_20260404_000607.json` / `threshold_optimization.json` cover a 624-image subset. They are development artifacts, **not** the paper's final validation, and should not be cited as such.
 
 ### The 15 output labels
 
@@ -102,7 +112,7 @@ Evaluated on **3,000 independent images** never seen during training.
 | [VinBigData Chest X-ray Abnormalities](https://www.kaggle.com/c/vinbigdata-chest-xray-abnormalities-detection) | 15,000 | Multi-label radiographic findings |
 | [Chest X-Ray Images (Pneumonia) — Paul Mooney](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) | 5,216 | Pneumonia vs. normal supervision |
 | **Combined training set** | **20,216** | Shared 15-position label vectors |
-| Held-out evaluation | 3,000 | Never seen during training |
+| Held-out evaluation (paper-reported) | 3,000 | Not used during training |
 
 **Raw data is not redistributed in this repository.** Download the datasets from Kaggle and place them under `clinical_core/data/` following [`docs/DATASET.md`](docs/DATASET.md). That document also records the label-mapping constraints between the two sources — worth reading before retraining.
 
@@ -168,12 +178,14 @@ Two sample radiographs live in [`docs/samples/`](docs/samples) (one normal, one 
   "patient_id": "PNG-Scan",
   "pneumonia_confidence": 0.988,
   "is_pneumonia_positive": true,
-  "stage": "Critical Stage",
+  "stage": "Early Stage",
   "predictions": { "Pneumonia/Infiltrate": "98.8%", "Cardiomegaly": "3.7%" },
   "heatmap": "<base64 PNG>",
-  "disclaimer": "Research prototype — not a medical diagnosis."
+  "disclaimer": "This is a research prototype and not a medical diagnosis. Not for clinical use."
 }
 ```
+
+`stage` is the demo API's heuristic probability band (for example `Early Stage` covers 0.15–0.40); the UI relabels these as Bands 1–4. It is display-only and is not clinical staging or disease progression.
 
 Interactive docs: `http://localhost:8000/docs`.
 
@@ -189,7 +201,7 @@ pneumonia-detection/
 │   ├── models/                  # DenseNet-121, Grad-CAM, trained checkpoint
 │   ├── webapp/                  # compiled React bundle served by FastAPI
 │   ├── webapp1/                 # React source (Vite + Tailwind)
-│   ├── evaluation_results/      # saved evaluation metrics
+│   ├── evaluation_results/      # intermediate dev evaluation runs (not final validation)
 │   ├── train_*.py               # training / threshold-optimisation scripts
 │   ├── Dockerfile
 │   └── requirements.txt
@@ -201,6 +213,7 @@ pneumonia-detection/
 ├── tests/
 ├── render.yaml
 ├── CITATION.cff
+├── NOTICE.md
 └── LICENSE
 ```
 
@@ -229,7 +242,7 @@ pneumonia-detection/
 
 ## Deployment
 
-The repo ships a [`render.yaml`](render.yaml) blueprint and a production Dockerfile.
+The repo ships a [`render.yaml`](render.yaml) blueprint and a Dockerfile.
 
 | Setting | Value |
 |---|---|
@@ -245,11 +258,13 @@ For larger instances or other hosts (Cloud Run, Hugging Face Spaces), see [`docs
 
 ## Limitations
 
+- **Not a medical device.** No clinical validation, regulatory clearance (FDA/CE), or use on real patients; outputs must not guide diagnosis, triage, discharge, or treatment.
 - Chest radiographs only — no CT, MRI or ultrasound.
 - Trained mostly on adult, frontal (PA/AP) views.
-- Multi-label findings are not a substitute for a radiology report.
+- Multi-label model scores are not a radiology report.
+- Grad-CAM shows where the network is most activated; it does not prove a lesion location.
 - The 15-label mapping across two source datasets must be respected on retraining (see [`docs/DATASET.md`](docs/DATASET.md)).
-- No clinical validation, regulatory clearance, or deployment to real patients.
+- The optional CLIP input check is disabled on the public Render demo (`ENABLE_CLIP=false`) to fit the free-tier memory limit.
 
 ## Roadmap
 
@@ -263,4 +278,4 @@ For larger instances or other hosts (Cloud Run, Hugging Face Spaces), see [`docs
 
 ## Licence
 
-Code released under the [MIT Licence](LICENSE). The paper is © IRJMETS and the datasets remain under their original Kaggle terms. This project is for research and education only.
+Code released under the [MIT Licence](LICENSE). See [NOTICE.md](NOTICE.md) for scope and the research-prototype disclaimer. The paper is © IRJMETS and the datasets remain under their original Kaggle terms. This project is for research and education only.

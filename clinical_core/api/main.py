@@ -103,16 +103,20 @@ DISEASE_LABELS = [
 ]
 
 SUPPORTED_FILE_TYPES = [".jpg", ".jpeg", ".png", ".dcm", ".dicom"]
-MEDICAL_DISCLAIMER = "This is a research prototype and not a medical diagnosis. Results must be reviewed by a qualified radiologist."
+MEDICAL_DISCLAIMER = "This is a research prototype and not a medical diagnosis. Not for clinical use."
 
-# Pneumonia-specific threshold for maximum sensitivity (96.67% recall, 81.78% precision)
+# Pneumonia label threshold used by the demo (favours recall; see docs/MODEL_PERFORMANCE.md)
 PNEUMONIA_THRESHOLD = 0.15
-# Standard threshold for other diseases
+# Standard threshold for other labels
 STANDARD_THRESHOLD = 0.5
 
 app = FastAPI(
-    title="Clinical Pneumonia & Multi-Disease Detection API",
-    description="Hospital-grade API to ingest DICOM/PNG X-Rays and return diagnostic probabilities.",
+    title="Pneumonia Research Prototype API",
+    description=(
+        "Research-prototype API that scores DICOM/PNG/JPG chest radiographs and returns "
+        "15 sigmoid label outputs plus a Grad-CAM attention overlay. Not a medical device; "
+        "not clinically validated; not for clinical or diagnostic use."
+    ),
     version="1.0"
 )
 
@@ -139,6 +143,21 @@ async def serve_frontend():
 async def serve_favicon():
     favicon_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'webapp', 'favicon.svg'))
     return FileResponse(favicon_path, media_type="image/svg+xml")
+
+@app.get("/robots.txt")
+async def serve_robots():
+    robots_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'webapp', 'robots.txt'))
+    return FileResponse(robots_path, media_type="text/plain")
+
+@app.get("/sitemap.xml")
+async def serve_sitemap():
+    sitemap_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'webapp', 'sitemap.xml'))
+    return FileResponse(sitemap_path, media_type="application/xml")
+
+@app.get("/og-image.png")
+async def serve_og_image():
+    og_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'webapp', 'og-image.png'))
+    return FileResponse(og_path, media_type="image/png")
 
 # Initialize standard image normalization matching our EXACT training setup
 transformer = transforms.Compose([
@@ -279,8 +298,8 @@ async def capabilities():
 @app.post("/predict_dicom")
 async def analyze_xray(file: UploadFile = File(...)):
     """
-    Hospital Endpoint: Upload a patient's X-ray file (DICOM, PNG, or JPG).
-    Returns all 15 disease predictions + Grad-CAM heatmap.
+    Research-prototype endpoint: upload a chest radiograph (DICOM, PNG, or JPG).
+    Returns 15 sigmoid label scores plus a Grad-CAM attention overlay.
     """
     filename = file.filename.lower()
     if not (filename.endswith('.dicom') or filename.endswith('.dcm') or filename.endswith('.png') or filename.endswith('.jpg') or filename.endswith('.jpeg')):
@@ -392,6 +411,6 @@ async def analyze_xray(file: UploadFile = File(...)):
 
 if __name__ == "__main__":
     import uvicorn
-    # This runs the API server locally. In production on GCP, uvicorn runs behind a load balancer.
+    # Runs the API server locally (and on Render via uvicorn).
     uvicorn.run(app, host="0.0.0.0", port=8000)
 102

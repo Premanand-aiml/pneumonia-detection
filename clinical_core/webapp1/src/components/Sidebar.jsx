@@ -47,7 +47,7 @@ export default function Sidebar({ active, onNav, mobileOpen, onClose }) {
             />
             <div className="text-left min-w-0">
               <p className="text-[13px] font-bold tracking-tight" style={{ color: 'var(--text-1)' }}>Pneumonia Predict AI</p>
-              <p className="text-[9px] font-semibold tracking-[0.1em] uppercase" style={{ color: 'var(--text-3)' }}>Radiology Suite</p>
+              <p className="text-[9px] font-semibold tracking-[0.1em] uppercase" style={{ color: 'var(--text-3)' }}>Research Prototype</p>
             </div>
           </button>
         </div>
@@ -83,12 +83,12 @@ export default function Sidebar({ active, onNav, mobileOpen, onClose }) {
             );
           })}
 
-          {/* Status */}
-          <div className="pt-5">
-            <p className="px-3 pb-2 text-[9px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'var(--text-3)' }}>Status</p>
-            <div className="card px-3 py-2.5 space-y-2.5">
-              <Dot label="AI Model" value="Connected" />
-              <Dot label="Server" value="Online" />
+          {/* Notice */}
+          <div className="pt-5 px-1">
+            <div className="card px-3 py-2.5">
+              <p className="text-[10px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
+                Research prototype only. Not a medical device or clinically validated. For research and education.
+              </p>
             </div>
           </div>
         </nav>
@@ -112,18 +112,6 @@ export default function Sidebar({ active, onNav, mobileOpen, onClose }) {
         </div>
       </aside>
     </>
-  );
-}
-
-function Dot({ label, value }) {
-  return (
-    <div className="flex items-center justify-between">
-      <span className="text-[11px]" style={{ color: 'var(--text-3)' }}>{label}</span>
-      <div className="flex items-center gap-1.5">
-        <span className="w-1.5 h-1.5 rounded-full pulse-dot bg-emerald-400" />
-        <span className="text-[11px] font-medium text-emerald-400">{value}</span>
-      </div>
-    </div>
   );
 }
 

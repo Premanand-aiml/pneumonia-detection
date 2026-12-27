@@ -39,7 +39,7 @@ export default function PneumoniaMode({ onNav, onBack }) {
             iconColor="#10B981"
             title="Detailed Analysis"
             description="Deep single-image analysis with Grad-CAM heatmap visualization."
-            pill="Grad-CAM · Staging"
+            pill="Grad-CAM · Probability band"
             pillColor="#10B981"
             onClick={() => onNav('detailed')}
           />

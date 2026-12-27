@@ -2,10 +2,8 @@ import { useState, useRef } from 'react';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { API_BASE_URL } from '../config/api';
-import { mockDetailedResult } from '../hooks/usePrediction';
-import StatusBadge from '../components/StatusBadge';
 
-const USE_MOCK = false;
+const PNEUMONIA_THRESHOLD = 0.15;
 
 function isSupportedXrayFile(file) {
   if (!file) return false;
@@ -13,6 +11,24 @@ function isSupportedXrayFile(file) {
   const byExt = ['.jpg', '.jpeg', '.png', '.dcm', '.dicom'].some((ext) => name.endsWith(ext));
   const byMime = ['image/jpeg', 'image/png', 'image/jpg', 'application/dicom'].includes(file.type);
   return byExt || byMime;
+}
+
+function bandLabel(stage) {
+  const s = (stage || '').toLowerCase();
+  if (s.includes('early')) return 'Band 1 (0.15–0.40)';
+  if (s.includes('moderate')) return 'Band 2 (0.40–0.65)';
+  if (s.includes('severe')) return 'Band 3 (0.65–0.85)';
+  if (s.includes('critical')) return 'Band 4 (> 0.85)';
+  return 'Below threshold (< 0.15)';
+}
+
+function bandColor(stage) {
+  const s = (stage || '').toLowerCase();
+  if (s.includes('early')) return '#FBBF24';
+  if (s.includes('moderate')) return '#FB923C';
+  if (s.includes('severe')) return '#F87171';
+  if (s.includes('critical')) return '#EF4444';
+  return '#10B981';
 }
 
 export default function DetailedAnalysis() {
@@ -34,50 +50,48 @@ export default function DetailedAnalysis() {
     if (!file) { setError('Please upload an X-ray image.'); return; }
     setError('');
     setStep('loading');
-    await new Promise((r) => setTimeout(r, 2400));
-    
+
     const fd = new FormData();
     fd.append('file', file);
     try {
       const res = await fetch(`${API_BASE_URL}/predict_dicom`, { method: 'POST', body: fd });
       const data = await res.json();
-      console.log('🔵 DetailedAnalysis API Response:', data);
-      
+      console.log('DetailedAnalysis API Response:', data);
+
       // Check if image was rejected as non-chest X-ray
       if (data.status === 'rejected') {
-        alert(`❌ ${data.message}\n\nPlease upload a proper chest X-ray image.`);
+        alert(`${data.message}\n\nPlease upload a proper chest X-ray image.`);
         setStep('upload');
         return;
       }
-      
+
       if (!res.ok) {
         alert(data.detail || 'Analysis failed. Please try again.');
         setStep('upload');
         return;
       }
-      
-      // Get pneumonia probability
+
+      // Get pneumonia probability (0-1 sigmoid output)
       const pneumoniaProb = data.pneumonia_confidence || 0;
-      const isPneumonia = pneumoniaProb > 0.15;
-      
+      const isPneumonia = pneumoniaProb > PNEUMONIA_THRESHOLD;
+
       const transformedResult = {
-        prediction: isPneumonia ? 'Pneumonia' : 'Normal',
+        prediction: isPneumonia ? 'Above threshold' : 'Below threshold',
         confidence: pneumoniaProb,
         pneumonia_prob: pneumoniaProb,
         pneumonia_positive_confidence: typeof data.pneumonia_positive_confidence === 'number'
           ? data.pneumonia_positive_confidence
           : pneumoniaProb,
         patient_id: data.patient_id,
-        raw_predictions: data.predictions, // All 15 diseases
-        all_probabilities: data.all_probabilities, // Array of all 15 probs
-        stage: data.stage, // "Early Stage", "Moderate Stage", "Severe Stage", "Critical Stage"
+        raw_predictions: data.predictions, // All 15 label percentages
+        all_probabilities: data.all_probabilities, // Array of all 15 sigmoid outputs
+        stage: data.stage, // API heuristic band name ("Early Stage", etc.)
         heatmap: data.heatmap // Base64 encoded Grad-CAM
       };
-      
-      console.log('✅ Transformed result:', transformedResult);
+
       setResult(transformedResult);
     } catch (err) {
-      console.error('❌ Error:', err);
+      console.error('Error:', err);
       alert('Analysis failed. Please try again.');
       setStep('upload');
       return;
@@ -144,7 +158,7 @@ function UploadView({ file, preview, onFileChange, error, setError, onRun }) {
           </div>
           <h1 className="text-lg font-bold" style={{ color: 'var(--text-1)' }}>Detailed Analysis</h1>
         </div>
-        <p className="text-sm" style={{ color: 'var(--text-3)' }}>Upload a single chest X-ray for deep analysis with Grad-CAM heatmap and clinical staging.</p>
+        <p className="text-sm" style={{ color: 'var(--text-3)' }}>Upload a single chest X-ray to view model scores, a Grad-CAM attention map, and the API's heuristic score band.</p>
       </div>
 
       {/* Drop zone or preview */}
@@ -220,6 +234,9 @@ function UploadView({ file, preview, onFileChange, error, setError, onRun }) {
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
         Run Detailed Analysis
       </button>
+      <p className="text-[11px] text-center leading-relaxed px-2" style={{ color: 'var(--text-3)' }}>
+        Research prototype only. Outputs are statistical model scores, not diagnoses, and must not be used for clinical decisions.
+      </p>
     </div>
   );
 }
@@ -234,8 +251,8 @@ function LoadingView() {
         <div className="absolute inset-2 rounded-full border border-transparent border-t-emerald-400/40 spin" style={{ animationDuration: '0.7s' }} />
       </div>
       <div className="text-center">
-        <p className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>Running deep analysis…</p>
-        <p className="text-xs mt-1" style={{ color: 'var(--text-3)' }}>DenseNet-121 · Grad-CAM activation · staging inference</p>
+        <p className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>Running model inference…</p>
+        <p className="text-xs mt-1" style={{ color: 'var(--text-3)' }}>DenseNet-121 · Grad-CAM overlay</p>
       </div>
     </div>
   );
@@ -246,20 +263,19 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
   const reportRef = useRef(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
 
-  const isPneu = result?.prediction?.toLowerCase() === 'pneumonia';
-  // Use backend's Grad-CAM heatmap and stage
-  const gradcamImg = result?.heatmap 
-    ? (result.heatmap.startsWith('data:image') ? result.heatmap : `data:image/png;base64,${result.heatmap}`) 
+  const isPneu = result?.confidence > PNEUMONIA_THRESHOLD;
+  const gradcamImg = result?.heatmap
+    ? (result.heatmap.startsWith('data:image') ? result.heatmap : `data:image/png;base64,${result.heatmap}`)
     : null;
   const stage = result?.stage;
   const confidence = result?.pneumonia_positive_confidence != null
     ? Number(result.pneumonia_positive_confidence) * 100
-    : (result?.confidence != null ? Number(result.confidence) * 100 : Number(result?.pneumonia_prob || 0) * 100);
+    : Number(result?.confidence || 0) * 100;
 
   const downloadPDF = async () => {
     const element = reportRef.current;
     if (!element) return;
-    
+
     setIsGeneratingPDF(true);
     try {
       const canvas = await html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#0f172a' });
@@ -267,9 +283,9 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-      
+
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`Pneumonia_Prediction_Clinical_Report.pdf`);
+      pdf.save('Pneumonia_Research_Prototype_Summary.pdf');
     } catch (err) {
       console.error('PDF Generation Error:', err);
       alert('Failed to generate PDF. Please try again.');
@@ -284,12 +300,12 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
       <div className="flex items-center justify-between flex-wrap gap-3" data-html2canvas-ignore="true">
         <div>
           <h2 className="text-lg font-bold" style={{ color: 'var(--text-1)' }}>Detailed Results</h2>
-          <p className="text-xs mt-0.5" style={{ color: 'var(--text-3)' }}>Single-image deep analysis · DenseNet-121</p>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--text-3)' }}>Single-image model output · DenseNet-121 · Research prototype</p>
         </div>
         <div className="flex gap-3">
-          {isPneu && (
-            <button 
-              onClick={downloadPDF} 
+          {result && (
+            <button
+              onClick={downloadPDF}
               disabled={isGeneratingPDF}
               className="flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg transition-all"
               style={{ background: 'rgba(59,130,246,0.1)', color: '#3B82F6', border: '1px solid rgba(59,130,246,0.2)' }}
@@ -302,7 +318,7 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
               ) : (
                 <span className="flex items-center gap-2">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                  Download PDF Report
+                  Download PDF Summary
                 </span>
               )}
             </button>
@@ -313,21 +329,18 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
         </div>
       </div>
 
-      {confidence < 75 && (
-        <div className="p-4 rounded-xl flex items-start gap-3 fade-in" style={{ background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.3)', color: '#FBBF24' }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-            <line x1="12" y1="9" x2="12" y2="13"/>
-            <line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-          <div>
-            <h4 className="text-sm font-bold">Low Confidence Warning</h4>
-            <p className="text-xs mt-1" style={{ color: 'rgba(251,191,36,0.8)', lineHeight: 1.5 }}>
-              The AI model returned an unusually low confidence score ({confidence?.toFixed(1)}%). This typically occurs when analyzing an Out-of-Distribution (OOD) scan, non-chest X-rays (like limbs), or highly atypical anomalies. The results below may not be medically reliable.
-            </p>
-          </div>
-        </div>
-      )}
+      {/* Research-only banner */}
+      <div className="p-3.5 rounded-xl flex items-start gap-2.5 fade-in" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)' }}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-2)' }}>
+          <strong style={{ color: '#F59E0B' }}>Research prototype — not a medical device.</strong>{' '}
+          Scores below are statistical model outputs from DenseNet-121. They are not diagnoses, are not clinically validated, and must not be used for clinical decisions.
+        </p>
+      </div>
 
       <div className="grid lg:grid-cols-2 gap-5 items-start">
         {/* Left: X-ray viewer and info */}
@@ -336,7 +349,7 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
             <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
               <div>
                 <p className="text-xs font-semibold" style={{ color: 'var(--text-1)' }}>X-Ray Viewer</p>
-                <p className="text-[10px]" style={{ color: 'var(--text-3)' }}>{showHeatmap ? 'Grad-CAM heatmap overlay' : 'Original scan'}</p>
+                <p className="text-[10px]" style={{ color: 'var(--text-3)' }}>{showHeatmap ? 'Grad-CAM attention overlay' : 'Original image'}</p>
               </div>
               <button
                 onClick={onToggleHeatmap}
@@ -352,11 +365,11 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
             <div className="relative bg-black" style={{ minHeight: '280px' }}>
               {preview ? (
                 <div className="relative w-full h-full flex items-center justify-center" style={{ minHeight: '280px' }}>
-                  <img 
-                    src={(showHeatmap && gradcamImg) ? gradcamImg : preview} 
-                    alt={(showHeatmap && gradcamImg) ? "Grad-CAM Heatmap" : "X-ray"} 
-                    className="w-full h-full object-contain" 
-                    style={{ maxHeight: '340px' }} 
+                  <img
+                    src={(showHeatmap && gradcamImg) ? gradcamImg : preview}
+                    alt={(showHeatmap && gradcamImg) ? 'Grad-CAM attention overlay' : 'X-ray'}
+                    className="w-full h-full object-contain"
+                    style={{ maxHeight: '340px' }}
                   />
                 </div>
               ) : (
@@ -367,7 +380,7 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
             </div>
             {showHeatmap && gradcamImg && (
               <div className="px-4 py-3" style={{ borderTop: '1px solid var(--border)' }}>
-                <p className="text-[10px] mb-1.5" style={{ color: 'var(--text-3)' }}>Activation intensity</p>
+                <p className="text-[10px] mb-1.5" style={{ color: 'var(--text-3)' }}>Approximate activation intensity (red = higher influence on the pneumonia score)</p>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px]" style={{ color: 'var(--text-3)' }}>Low</span>
                   <div className="flex-1 h-1.5 rounded-full" style={{ background: 'linear-gradient(to right, #3B82F6, #FBBF24, #EF4444)' }} />
@@ -386,7 +399,7 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
                 <span className="text-xs font-semibold" style={{ color: 'var(--text-1)' }}>DenseNet-121</span>
               </div>
               <div className="flex justify-between items-center pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
-                <span className="text-xs" style={{ color: 'var(--text-2)' }}>Patient ID</span>
+                <span className="text-xs" style={{ color: 'var(--text-2)' }}>Request label</span>
                 <span className="text-xs font-semibold" style={{ color: 'var(--text-1)' }}>{result?.patient_id || 'N/A'}</span>
               </div>
               <div className="flex justify-between items-center pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
@@ -394,7 +407,7 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
                 <span className="text-xs font-semibold" style={{ color: 'var(--text-1)' }}>224x224 RGB Normalization</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-xs" style={{ color: 'var(--text-2)' }}>Diagnosis Confidence</span>
+                <span className="text-xs" style={{ color: 'var(--text-2)' }}>Pneumonia label score</span>
                 <span className="text-xs font-semibold" style={{ color: 'var(--text-1)' }}>{confidence?.toFixed(1)}%</span>
               </div>
             </div>
@@ -403,23 +416,23 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
 
         {/* Right: Prediction details */}
         <div className="space-y-3">
-          {/* Main diagnosis */}
+          {/* Main output */}
           <div className="card p-5" style={{ borderColor: isPneu ? 'rgba(248,113,113,0.25)' : 'rgba(16,185,129,0.25)', borderWidth: '2px' }}>
             <div className="flex items-start justify-between mb-4">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] mb-1" style={{ color: 'var(--text-3)' }}>Diagnosis</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] mb-1" style={{ color: 'var(--text-3)' }}>Pneumonia/Infiltrate label (threshold 0.15)</p>
                 <p className="text-2xl font-bold" style={{ color: isPneu ? '#EF4444' : '#10B981' }}>{result.prediction}</p>
               </div>
-              <div className="px-3 py-1 rounded-full text-xs font-semibold" style={{ 
+              <div className="px-3 py-1 rounded-full text-xs font-semibold" style={{
                 background: isPneu ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
                 color: isPneu ? '#EF4444' : '#10B981'
               }}>
-                {isPneu ? '🔴 HIGH RISK' : '✅ Normal'}
+                {isPneu ? '≥ 0.15' : '< 0.15'}
               </div>
             </div>
             <div>
               <div className="flex justify-between mb-1.5">
-                <span className="text-[11px]" style={{ color: 'var(--text-3)' }}>Confidence</span>
+                <span className="text-[11px]" style={{ color: 'var(--text-3)' }}>Pneumonia sigmoid score</span>
                 <span className="text-[11px] font-semibold" style={{ color: isPneu ? '#EF4444' : '#10B981' }}>
                   {confidence?.toFixed(1)}%
                 </span>
@@ -427,7 +440,7 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
               <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--surface-2)' }}>
                 <div className="h-full rounded-full transition-all duration-700"
                   style={{
-                    width: `${confidence}%`,
+                    width: `${Math.min(confidence, 100)}%`,
                     background: isPneu
                       ? 'linear-gradient(to right, #DC2626, #EF4444)'
                       : 'linear-gradient(to right, #059669, #10B981)',
@@ -436,24 +449,24 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
             </div>
           </div>
 
-          {/* Detected Diseases - ALL 15 */}
+          {/* All 15 label scores */}
           {result.raw_predictions && (
             <div className="card p-4 fade-in">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] mb-3" style={{ color: 'var(--text-3)' }}>All Disease Predictions</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] mb-1" style={{ color: 'var(--text-3)' }}>All 15 Label Scores</p>
+              <p className="text-[10px] mb-3" style={{ color: 'var(--text-3)' }}>Independent sigmoid outputs (0–100%); not calibrated probabilities.</p>
               <div className="space-y-2 max-h-[300px] overflow-y-auto">
                 {Object.entries(result.raw_predictions).map(([disease, prob], i) => {
                   const pctNum = parseFloat(prob);
-                  const isDetected = pctNum > 5; // Show visual difference for detected diseases
                   return (
                     <div key={i}>
                       <div className="flex justify-between items-center mb-0.5">
-                        <span className="text-xs font-medium" style={{ color: isDetected ? 'var(--text-1)' : 'var(--text-3)' }}>{disease}</span>
+                        <span className="text-xs font-medium" style={{ color: 'var(--text-1)' }}>{disease}</span>
                         <span className="text-xs font-semibold" style={{ color: pctNum > 50 ? '#EF4444' : pctNum > 25 ? '#FB923C' : '#3B82F6' }}>{prob}</span>
                       </div>
                       <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--surface-2)' }}>
-                        <div className="h-full rounded-full transition-all" style={{ 
-                          width: prob, 
-                          background: pctNum > 50 ? '#EF4444' : pctNum > 25 ? '#FB923C' : '#3B82F6' 
+                        <div className="h-full rounded-full transition-all" style={{
+                          width: prob,
+                          background: pctNum > 50 ? '#EF4444' : pctNum > 25 ? '#FB923C' : '#3B82F6'
                         }} />
                       </div>
                     </div>
@@ -463,96 +476,68 @@ function ResultsView({ result, preview, showHeatmap, onToggleHeatmap, onBack }) 
             </div>
           )}
 
-          {/* Stage Information */}
-          {isPneu && stage && (
+          {/* Probability band */}
+          {stage && (
             <div className="card p-4 fade-in">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] mb-2" style={{ color: 'var(--text-3)' }}>Clinical Stage</p>
-              <p className="text-sm font-bold" style={{ color: stagingColor(stage) }}>{stage}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] mb-2" style={{ color: 'var(--text-3)' }}>API Probability Band (heuristic)</p>
+              <p className="text-sm font-bold" style={{ color: bandColor(stage) }}>{bandLabel(stage)}</p>
+              <p className="text-[10px] mt-1.5 leading-relaxed" style={{ color: 'var(--text-3)' }}>
+                Display heuristic derived from the pneumonia score by the API. Not clinical staging and not a measure of disease progression.
+              </p>
             </div>
           )}
         </div>
       </div>
 
-      {/* Disease Progression Stages */}
-      {isPneu && stage && (
+      {/* Heuristic score bands */}
+      {stage && (
         <div className="card p-5 fade-in">
-          <div className="flex items-center gap-3 mb-4">
+          <div className="flex items-center gap-3 mb-3">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(99,102,241,0.15)', color: '#818CF8' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
             </div>
-            <h3 className="text-sm font-bold" style={{ color: 'var(--text-1)' }}>Pneumonia Progression Stage: {stage}</h3>
+            <h3 className="text-sm font-bold" style={{ color: 'var(--text-1)' }}>Heuristic Score Bands (not clinical staging)</h3>
           </div>
           <div className="space-y-2">
-            <StageItem num={1} title="Early Stage" desc="Initial infection, mild consolidation" active={stage?.includes('Early')} />
-            <StageItem num={2} title="Moderate Stage" desc="Progressive consolidation" active={stage?.includes('Moderate')} />
-            <StageItem num={3} title="Severe Stage" desc="Significant lung involvement" active={stage?.includes('Severe')} />
-            <StageItem num={4} title="Critical Stage" desc="Extensive lung involvement, critical condition" active={stage?.includes('Critical')} />
+            <BandItem title="Below threshold" range="score < 0.15" active={!!stage?.toLowerCase().includes('no pneumonia')} />
+            <BandItem title="Band 1" range="0.15 ≤ score < 0.40" active={!!stage?.toLowerCase().includes('early')} />
+            <BandItem title="Band 2" range="0.40 ≤ score < 0.65" active={!!stage?.toLowerCase().includes('moderate')} />
+            <BandItem title="Band 3" range="0.65 ≤ score < 0.85" active={!!stage?.toLowerCase().includes('severe')} />
+            <BandItem title="Band 4" range="score ≥ 0.85" active={!!stage?.toLowerCase().includes('critical')} />
           </div>
+          <p className="text-[11px] mt-3 leading-relaxed" style={{ color: 'var(--text-3)' }}>
+            The public API uses these bins only to label the demo output. They do not describe severity, progression, or a clinical stage.
+          </p>
         </div>
       )}
 
-      {/* Recommendation */}
-      {isPneu && (
-        <div className="card p-5 fade-in rounded-xl" style={{ background: 'rgba(239, 68, 68, 0.05)', borderColor: 'rgba(239, 68, 68, 0.25)', borderWidth: '2px' }}>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] mb-3" style={{ color: 'var(--text-3)' }}>Clinical Recommendation</p>
-          <p className="text-sm" style={{ color: '#EF4444' }}>⚠ Pneumonia detected. Consider clinical correlation and follow-up imaging if symptoms persist.</p>
-        </div>
-      )}
+      {/* Research note */}
+      <div className="card p-4 fade-in rounded-xl" style={{ background: 'rgba(245,158,11,0.05)', borderColor: 'rgba(245,158,11,0.25)', borderWidth: '1px' }}>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] mb-2" style={{ color: 'var(--text-3)' }}>Research Note</p>
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--text-2)' }}>
+          {isPneu
+            ? 'The pneumonia label score is at or above the 0.15 demo threshold. This is a statistical model output, not a diagnosis, and must not be used for clinical decisions.'
+            : 'The pneumonia label score is below the 0.15 demo threshold. A low score does not rule out disease; this output must not be used for clinical decisions.'}
+        </p>
+      </div>
     </div>
   );
 }
 
-function StageItem({ num, title, desc, active }) {
+function BandItem({ title, range, active }) {
   return (
-    <div className={`p-3 rounded-xl border flex items-center gap-4 transition-all duration-300`}
+    <div className="p-3 rounded-xl border flex items-center gap-4 transition-all duration-300"
       style={{
         background: active ? 'rgba(248,113,113,0.1)' : 'var(--surface-2)',
         borderColor: active ? 'rgba(248,113,113,0.3)' : 'var(--border)'
       }}>
-      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold`}
-        style={{
-          background: active ? '#F87171' : 'var(--surface)',
-          color: active ? '#fff' : 'var(--text-3)'
-        }}>
-        {num}
-      </div>
-      <div>
-        <p className="text-sm font-semibold" style={{ color: active ? '#F87171' : 'var(--text-1)' }}>
-          {title} {active && <span className="text-xs font-normal opacity-80">(Current)</span>}
+      <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: active ? '#F87171' : 'var(--border-2)' }} />
+      <div className="flex-1">
+        <p className="text-xs font-semibold" style={{ color: active ? '#F87171' : 'var(--text-1)' }}>
+          {title} {active && <span className="text-[10px] font-normal opacity-80">(current band)</span>}
         </p>
-        <p className="text-[11px] mt-0.5" style={{ color: active ? 'rgba(248,113,113,0.8)' : 'var(--text-3)' }}>{desc}</p>
+        <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-3)' }}>{range}</p>
       </div>
     </div>
   );
-}
-
-/* ─── Helpers ─────────────────────────────────────────── */
-function stagingColor(s) {
-  const lower = s?.toLowerCase() || '';
-  if (lower.includes('early')) return '#FBBF24';
-  if (lower.includes('moderate')) return '#FB923C';
-  if (lower.includes('severe')) return '#F87171';
-  return '#9CA3AF';
-}
-function stagingBorder(s) {
-  const lower = s?.toLowerCase() || '';
-  if (lower.includes('early')) return 'rgba(251,191,36,0.25)';
-  if (lower.includes('moderate')) return 'rgba(251,146,60,0.25)';
-  if (lower.includes('severe')) return 'rgba(248,113,113,0.25)';
-  return 'var(--border)';
-}
-function riskColor(r) {
-  return { low: '#10B981', medium: '#FBBF24', high: '#FB923C', critical: '#F87171' }[r?.toLowerCase()] || '#9CA3AF';
-}
-function riskIcon(r) {
-  return { low: '↓', medium: '→', high: '↑', critical: '⚠' }[r?.toLowerCase()] || '–';
-}
-function recColor(r) {
-  return { routine: '#10B981', monitor: '#FBBF24', urgent: '#FB923C', emergency: '#F87171' }[r?.toLowerCase()] || '#9CA3AF';
-}
-function recBg(r) {
-  return { routine: 'rgba(16,185,129,0.1)', monitor: 'rgba(251,191,36,0.1)', urgent: 'rgba(251,146,60,0.1)', emergency: 'rgba(248,113,113,0.1)' }[r?.toLowerCase()] || 'var(--surface)';
-}
-function recLabel(r) {
-  return { routine: 'Routine Follow-up', monitor: 'Monitor Closely', urgent: 'Urgent Referral', emergency: 'Emergency Care' }[r?.toLowerCase()] || r;
 }

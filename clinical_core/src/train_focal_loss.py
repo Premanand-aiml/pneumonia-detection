@@ -1,6 +1,6 @@
 """
-OPTION C: FOCAL LOSS TRAINING - CLINICAL GRADE PNEUMONIA DETECTION
-Purpose: Achieve 80-90% pneumonia recall for hospital deployment
+OPTION C: FOCAL LOSS TRAINING - PNEUMONIA RECALL EXPERIMENT
+Purpose: Experiment with focal loss and class weights for pneumonia recall (research only)
 Uses: Focal Loss + Aggressive Class Weights + 10 epochs retraining
 Time: ~1 hour
 """
@@ -301,7 +301,7 @@ def train_focal_loss():
         if pneumonia_recall >= 0.75:
             print(f"\n🎉 TARGET ACHIEVED! Pneumonia recall: {pneumonia_recall*100:.2f}% >= 75%")
             if pneumonia_recall >= 0.85:
-                print("   🏆 Excellent! Ready for clinical deployment!")
+                print("   High validation recall reached (research metric; not clinical readiness).")
                 break
         
         scheduler.step()
@@ -359,19 +359,19 @@ def train_focal_loss():
     pneumonia_recall = np.sum((all_probs[:, 4] > 0.5) & (all_labels[:, 4] == 1)) / np.sum(all_labels[:, 4] == 1) if np.sum(all_labels[:, 4] == 1) > 0 else 0
     
     print("\n" + "=" * 100)
-    print("🏥 CLINICAL READINESS ASSESSMENT")
+    print("🏥 RESEARCH METRIC SUMMARY (NOT CLINICAL READINESS)")
     print("=" * 100 + "\n")
     
     if pneumonia_recall >= 0.85:
-        print("✅ EXCELLENT: Model is ready for clinical screening deployment")
-        print("   - Detects 85%+ of pneumonia cases")
-        print("   - Can be used as first-line screening tool")
-        print("   - Still requires radiologist final review\n")
+        print("✅ EXCELLENT: High validation recall (research metric only)")
+        print("   - Validation recall >= 85% (research metric)")
+        print("   - Not for clinical use; requires external validation")
+        print("   - Not a medical device\n")
     elif pneumonia_recall >= 0.75:
-        print("✅ GOOD: Model is ready for clinical decision-support")
-        print("   - Detects 75%+ of pneumonia cases")
-        print("   - Good for prioritizing worklist")
-        print("   - Requires radiologist verification of all positives\n")
+        print("✅ GOOD: Validation recall >= 75% (research metric only)")
+        print("   - Validation recall >= 75% (research metric)")
+        print("   - Not for clinical use; requires external validation")
+        print("   - Not a medical device\n")
     elif pneumonia_recall >= 0.60:
         print("⚠️  MODERATE: Model needs further improvement")
         print("   - Detects 60%+ but misses significant cases")

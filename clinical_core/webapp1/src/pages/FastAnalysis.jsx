@@ -1,9 +1,5 @@
 import { useState, useRef } from 'react';
 import { API_BASE_URL } from '../config/api';
-import { mockFastResults } from '../hooks/usePrediction';
-import StatusBadge from '../components/StatusBadge';
-
-const USE_MOCK = false;
 
 function isSupportedXrayFile(file) {
   if (!file) return false;
@@ -23,14 +19,9 @@ export default function FastAnalysis() {
     if (files.length === 0) { setError('Please upload at least one X-ray image.'); return; }
     setError('');
     setStep('loading');
-    
-    if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 2000));
-      setResults(mockFastResults(files));
-      setStep('results');
-    } else {
-      try {
-        // Batch process each file separately
+
+    try {
+      // Batch process each file separately
         const allResults = [];
         const rejectedFiles = [];
         
@@ -101,12 +92,11 @@ export default function FastAnalysis() {
         console.log('📊 All results:', allResults);
         setResults(allResults);
         setStep('results');
-      } catch (err) {
-        console.error('❌ Error:', err);
-        alert('Analysis failed: ' + err.message);
-        setStep('upload');
-        return;
-      }
+    } catch (err) {
+      console.error('Error:', err);
+      alert('Analysis failed: ' + err.message);
+      setStep('upload');
+      return;
     }
   };
 
@@ -156,7 +146,7 @@ function UploadView({ files, setFiles, error, setError, onRun }) {
           </div>
           <h1 className="text-lg font-bold" style={{ color: 'var(--text-1)' }}>Fast Analysis</h1>
         </div>
-        <p className="text-sm" style={{ color: 'var(--text-3)' }}>Upload up to 10 chest X-ray images for rapid batch screening.</p>
+        <p className="text-sm" style={{ color: 'var(--text-3)' }}>Upload up to 10 chest X-ray images for batch model scoring.</p>
       </div>
 
       {/* Drop zone */}
@@ -247,7 +237,7 @@ function LoadingView() {
         <div className="absolute inset-2 rounded-full border border-transparent border-t-emerald-400/40 spin" style={{ animationDuration: '0.7s' }} />
       </div>
       <div className="text-center">
-        <p className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>Analyzing images…</p>
+        <p className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>Scoring images…</p>
         <p className="text-xs mt-1" style={{ color: 'var(--text-3)' }}>Running DenseNet-121 inference</p>
       </div>
     </div>
@@ -283,7 +273,7 @@ function ResultsView({ results, onBack }) {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 className="text-lg font-bold" style={{ color: 'var(--text-1)' }}>Batch Analysis Results</h2>
-          <p className="text-xs mt-0.5" style={{ color: 'var(--text-3)' }}>Fast screening · {results.length} image{results.length !== 1 ? 's' : ''}</p>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--text-3)' }}>Batch scoring · {results.length} image{results.length !== 1 ? 's' : ''}</p>
         </div>
         <button onClick={onBack} className="text-xs py-2 px-3 rounded-lg transition-all" style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-2)' }}>
           ← New Analysis
@@ -292,9 +282,9 @@ function ResultsView({ results, onBack }) {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-3 gap-3">
-        <SummaryCard label="Total Scanned" value={results.length} color="#3B82F6" />
-        <SummaryCard label="Normal" value={normalCases} color="#10B981" />
-        <SummaryCard label="Pneumonia Risk" value={pneumoniaCases} color={pneumoniaCases > 0 ? '#EF4444' : '#6B7280'} />
+        <SummaryCard label="Total Scored" value={results.length} color="#3B82F6" />
+        <SummaryCard label="Below threshold" value={normalCases} color="#10B981" />
+        <SummaryCard label="Above threshold (0.15)" value={pneumoniaCases} color={pneumoniaCases > 0 ? '#EF4444' : '#6B7280'} />
       </div>
 
       {/* Results Table */}
@@ -305,8 +295,8 @@ function ResultsView({ results, onBack }) {
               <tr>
                 <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-2)' }}>#</th>
                 <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-2)' }}>File</th>
-                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-2)' }}>Prediction</th>
-                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-2)' }}>Confidence</th>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-2)' }}>Flag at 0.15</th>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-2)' }}>Pneumonia score</th>
                 <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-2)' }}>Status</th>
               </tr>
             </thead>
@@ -322,7 +312,7 @@ function ResultsView({ results, onBack }) {
                     <td className="px-4 py-3" style={{ color: 'var(--text-2)' }}>{idx + 1}</td>
                     <td className="px-4 py-3" style={{ color: 'var(--text-1)' }}>{result.filename}</td>
                     <td className="px-4 py-3" style={{ color: isPneumonia ? '#EF4444' : '#10B981', fontWeight: 600 }}>
-                      {isPneumonia ? '🔴 Pneumonia Risk' : '✅ Normal'}
+                      {isPneumonia ? 'Above threshold' : 'Below threshold'}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
@@ -341,7 +331,7 @@ function ResultsView({ results, onBack }) {
                         background: isPneumonia ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
                         color: isPneumonia ? '#EF4444' : '#10B981'
                       }}>
-                        {isPneumonia ? 'ALERT' : 'CLEAR'}
+                        {isPneumonia ? 'Flagged' : 'Below'}
                       </span>
                     </td>
                   </tr>
@@ -358,7 +348,7 @@ function ResultsView({ results, onBack }) {
 
       {/* Footer note */}
       <p className="text-[11px] text-center pb-4" style={{ color: 'var(--text-3)' }}>
-        For detailed Grad-CAM visualization and stages, use <span className="font-medium" style={{ color: '#10B981' }}>Detailed Analysis</span>.
+        For a Grad-CAM attention map and probability band, use <span className="font-medium" style={{ color: '#10B981' }}>Detailed Analysis</span>.
       </p>
     </div>
   );

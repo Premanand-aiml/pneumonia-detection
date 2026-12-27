@@ -23,13 +23,15 @@ export const DISEASE_LABELS = [
   'Mediastinal Shift'             // Index 14
 ];
 
-// Model Performance Metrics
+// Project-reported figures shown on the home screen (from the API startup log / earlier project report).
+// Paper-reported held-out results (94.75% sensitivity, 83.11% specificity, 0.8343 F1 at threshold 0.30)
+// are cited separately in the UI and README; they have not been independently reproduced here.
 export const MODEL_METRICS = {
   recall: '96.67%',
   precision: '81.78%',
   architecture: 'DenseNet-121',
   latency: '1.2s',
-  trainingDataset: 'VINBIGDATA + Clinical',
+  trainingDataset: 'VinBigData + Paul Mooney CXR',
 };
 
 // Pneumonia-specific thresholds

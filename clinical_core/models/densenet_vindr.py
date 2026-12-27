@@ -4,9 +4,8 @@ from torchvision import models
 
 class ClinicalDenseNet(nn.Module):
     """
-    Hospital-grade AI Architecture using Transfer Learning.
-    We use DenseNet121 because it's widely considered the gold standard 
-    for X-Ray image analysis (chexnet is based on it).
+    DenseNet-121 multi-label backbone (15 outputs) used for research
+    and experimentation. ImageNet pre-training + transfer learning.
     """
     def __init__(self, num_classes=15, pretrained=True):
         super(ClinicalDenseNet, self).__init__()

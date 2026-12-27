@@ -47,7 +47,7 @@ class GradCAM:
         # Normalize and return (224, 224, 3) visualization
 ```
 
-**Color Mapping**: Heatmap uses medical-grade red-hot colormap:
+**Color Mapping**: Heatmap uses a red-hot colormap:
 - Blue (0.0): No activation
 - Cyan (0.5): Medium activation  
 - Yellow (0.75): High activation
@@ -109,16 +109,16 @@ Updated: `processDetailed(file)`
 
 ## How to Use
 
-### For Doctors/Users:
+### For reviewers/users:
 
 1. **Open Detailed Analysis mode**
 2. **Upload X-ray** (DICOM, PNG, or JPG)
-3. **Wait for processing** (2-3 seconds)
+3. **Wait for processing**
 4. **See Results**:
-   - Disease probabilities (all 15 diseases)
-   - **Red heatmap overlay** showing model attention
-   - Confidence score
-   - Clinical staging and recommendations
+   - Model scores for all 15 outputs
+   - **Heatmap overlay** showing approximate model attention
+   - Pneumonia probability and a heuristic probability-band label
+   - Research-use notice (not a diagnosis)
 
 ### Heatmap Interpretation:
 
@@ -208,28 +208,28 @@ Also trained on:
 
 ---
 
-## Safety & Clinical Use
+## Safety & Responsible Use
 
 ⚠️ **Important Disclaimers**:
 
-1. **Not FDA-Approved**: This is a clinical decision support tool
-2. **Requires Confirmation**: Heatmap shows model attention, not definitive diagnosis
-3. **Professional Use Only**: For radiologists and qualified healthcare providers
-4. **Always Verify**: Compare heatmap with radiologist's clinical judgment
-5. **No Guarantee**: Model can miss or falsely detect diseases
+1. **Not a medical device**: This is a research prototype — not clinically validated, not FDA-cleared, and not a clinical decision support tool
+2. **Not a diagnosis**: The heatmap shows approximate model attention, not a definitive finding or lesion localization
+3. **Research & education only**: Do not use outputs for clinical decisions, triage, discharge, or treatment
+4. **Can be wrong**: The model can miss findings and produce false positives
+5. **No guarantee**: Grad-CAM explains only one class score and should be read alongside the model's documented limitations
 
-### Clinical Workflow:
+### Research Review Loop:
 
 ```
-Doctor sees X-ray on system
+Researcher uploads a sample X-ray
            ↓
-AI generates prediction + heatmap
+Model produces scores + Grad-CAM heatmap
            ↓
-Doctor reviews BOTH heatmap and their own analysis
+Researcher inspects heatmap and failure modes
            ↓
-Doctor makes final diagnosis
+Outputs are used for learning/debugging only
            ↓
-  System assists, doesn't replace expertise
+No clinical decision is made from the output
 ```
 
 ---
@@ -282,7 +282,7 @@ Using device: cuda
 | **Based on model data** | ❌ No - hardcoded pattern | ✅ Yes - actual gradients |
 | **Shows real attention** | ❌ Fake pattern | ✅ Real model focus |
 | **Highlights lower lobes** | ❌ Always (regardless of data) | ✅ Only if model detected there |
-| **Useful for doctors** | ❌ Misleading | ✅ Clinically informative |
+| **Useful for reviewers** | ❌ Misleading | ✅ Shows model attention for debugging/education |
 | **Trustworthy** | ❌ Deceptive | ✅ Honest & transparent |
 | **Performance impact** | None | Adds 500-800ms |
 
@@ -327,13 +327,13 @@ Possible improvements:
 
 ## Conclusion
 
-✅ **REAL Grad-CAM heatmap implementation is complete**
+✅ **Grad-CAM heatmap implementation is complete**
 
-- Uses actual model neural network data
-- Shows where DenseNet focuses for disease detection
-- Useful for clinician interpretation & education
-- Maintains all performance metrics (94.75% recall, 74.52% precision)
-- Adds ~800ms processing time per image
-- Ready for clinical deployment
+- Uses actual gradients and activations from the model
+- Shows where DenseNet focuses for the pneumonia score
+- Useful for model debugging, research, and education
+- Visualisation-only: it does not change the model's scores or validate the paper-reported metrics
+- Adds processing time per image
+- **Not ready for clinical deployment** — research prototype only
 
-**No fake visualizations - only honest, real model attention!** 🛡️✅
+**Real model gradients — still only approximate attention, not a diagnosis.**

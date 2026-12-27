@@ -9,7 +9,7 @@ from torchvision import models
 
 class ClinicalDenseNetPrecision(nn.Module):
     """
-    Hospital-grade AI with enhanced regularization to reduce false positives.
+    DenseNet-121 variant with higher dropout for experimentation.
     Higher dropout prevents overfitting which causes false pneumonia predictions.
     """
     def __init__(self, num_classes=15, pretrained=True, dropout_rate=0.5):

@@ -4,19 +4,21 @@
 **Institution:** Vishwakarma Institute of Technology, Pune  
 **Project Date:** April 2026
 
+> **Research prototype disclaimer:** This project is not a medical device, has not been clinically validated, and has no regulatory clearance. Metrics and figures in this report are as reported in the co-authored paper (April 2026) and have not been independently reproduced by this repository. Nothing here is medical advice.
+
 ---
 
 ## Executive Summary
 
-This project presents a deep learning system for pneumonia detection from chest X-rays. The system achieves 94.75% sensitivity with 83.11% specificity on 3,000 independent test images and can classify 15 different chest pathologies simultaneously.
+This project presents a deep learning **research prototype** for multi-label chest X-ray analysis. The co-authored paper reports 94.75% sensitivity with 83.11% specificity for the pneumonia output on 3,000 held-out images, while the model produces sigmoid scores for 15 chest findings. These are paper-reported results, not an independent validation.
 
 ---
 
 ## Project Overview
 
-**Objective:** Develop an automated pneumonia detection system that achieves clinical-grade accuracy while providing radiologists with visualization and confidence scores.
+**Objective:** Build and document a research prototype that produces multi-label chest X-ray model outputs with Grad-CAM visualizations. It is **not** intended for clinical diagnosis, triage, or patient care.
 
-**Key Achievement:** 94.75% pneumonia detection sensitivity (detects 949 out of 1,000 pneumonia cases)
+**Key Achievement (paper-reported):** 94.75% pneumonia sensitivity at the paper's 0.30 operating point on 3,000 held-out images (949 of 1,000 pneumonia cases in the reported evaluation).
 
 ---
 
@@ -25,8 +27,8 @@ This project presents a deep learning system for pneumonia detection from chest 
 - **Total Images:** 20,216 chest X-rays
   - VinBigData: 15,000 images
   - Paul Mooney (Kaggle): 5,216 images
-- **Test Set:** 3,000 independent images (never seen during training)
-- **Disease Distribution:** 33.3% pneumonia, 66.7% normal cases
+- **Held-out Evaluation Set (paper-reported):** 3,000 images not used during training
+- **Disease Distribution (paper-reported):** 33.3% pneumonia, 66.7% normal cases
 
 ---
 
@@ -38,15 +40,17 @@ This project presents a deep learning system for pneumonia detection from chest 
 - **Output:** 15-class disease classifier (multi-label)
 
 ### Key Features
-- **Image Validation:** CLIP model rejects non-chest X-rays (99.2% accuracy)
-- **Real-time Performance:** 452 milliseconds per image on GPU
-- **Interpretability:** Grad-CAM heatmaps show disease locations
+- **Image Validation:** Optional CLIP check rejects obvious non-chest inputs (paper-reported 99.2% accuracy; disabled on the Render demo via `ENABLE_CLIP=false` to fit free-tier memory)
+- **Paper-Reported Latency:** 452 ms per image on GPU
+- **Interpretability:** Grad-CAM attention heatmaps show regions that contributed to the pneumonia score
 
 ---
 
 ## Results
 
-### Primary Metrics
+> All values in this section are **as reported in the co-authored paper** and have not been independently reproduced by the repository.
+
+### Primary Metrics (paper-reported)
 
 | Metric | Value |
 |--------|-------|
@@ -56,7 +60,7 @@ This project presents a deep learning system for pneumonia detection from chest 
 | F1-Score | 0.8343 |
 | AUC-ROC | 0.9235 |
 
-### Performance by Disease (15 Classes)
+### Performance by Disease (15 Classes; paper-reported)
 
 | Disease | Sensitivity | Specificity | F1-Score |
 |---------|-------------|-------------|----------|
@@ -78,41 +82,42 @@ This project presents a deep learning system for pneumonia detection from chest 
 
 ---
 
-## Deployment Architecture
+## Prototype Architecture
 
 ### Backend
 - **Framework:** FastAPI
 - **Runtime:** Python 3.10+
-- **Dependencies:** PyTorch, OpenCV, PIL
+- **Dependencies:** PyTorch, torchvision, OpenCV, pydicom, Pillow
 
 **API Endpoints:**
-- `POST /predict_dicom` - Single image analysis
-- `POST /predict_batch` - Batch processing (10 images)
-- `GET /health` - Model status
-- `GET /diseases` - Disease list and thresholds
+- `POST /predict_dicom` — analyse one image (15 sigmoid scores + Grad-CAM heatmap)
+- `GET /health` — model and optional validator status
+- `GET /capabilities` — supported formats and endpoints
+- `GET /` — serves the built React interface
+- `GET /docs` — interactive FastAPI documentation
 
 ### Frontend
-- **Framework:** React 19+ with Vite
-- **Features:** Drag-and-drop upload, real-time results, heatmap visualization
-- **Deployment:** Cloud-ready (tested on Google Cloud)
+- **Framework:** React 19 with Vite + Tailwind CSS
+- **Features:** Drag-and-drop upload, results view, Grad-CAM heatmap toggle, PDF summary export
+- **Deployment:** Docker / Render free-tier research demo (`ENABLE_CLIP=false`)
 
 ---
 
-## Clinical Features
+## Interpretability & Input Validation Features
 
-### Image Validation
-The system automatically validates that uploaded images are chest X-rays using the CLIP (Contrastive Language-Image Pre-training) model:
-- Accuracy: 99.2%
-- Rejects non-chest images (photos, sketches, other radiographs)
-- Provides instant feedback to users
+### Optional Image Validation
+When `ENABLE_CLIP=true` (requires ~600 MB extra RAM), the app runs a CLIP-based check to flag obviously non-chest inputs:
+- Paper-reported accuracy: 99.2%
+- Disabled on the public Render demo (`ENABLE_CLIP=false`), which relies on basic file checks instead
 
-### Threshold Optimization
-Pneumonia detection threshold set to 0.15 (not default 0.5) to maximize sensitivity:
-- Prioritizes detecting all pneumonia cases (clinical safety)
-- Accepts higher false positive rate (radiologist confirmation required)
+### Thresholds & Probability Bands
+The demo uses a 0.15 decision threshold on the pneumonia probability to favour sensitivity:
+- The paper also analyses a 0.30 operating point and reports different sensitivity/specificity trade-offs (see [`MODEL_PERFORMANCE.md`](MODEL_PERFORMANCE.md))
+- The UI's "stage" label is a heuristic probability band, not clinical staging
+- Lower thresholds increase false positives; higher thresholds increase false negatives. Neither is a safety guarantee.
 
 ### Heatmap Visualization
-Grad-CAM generates attention maps showing which regions influenced predictions, aiding radiologist interpretation.
+Grad-CAM generates approximate attention maps showing which image regions most influenced the pneumonia score. They are useful for model debugging and education, not for lesion localization or diagnosis.
 
 ---
 
@@ -142,16 +147,13 @@ Our approach balances performance with model efficiency and interpretability.
 
 ---
 
-## Deployment Status
+## Prototype Status
 
-✅ **Production Ready**
-- Model trained and validated
-- API fully functional
-- Web interface tested
-- Image validation operational
-- Documentation complete
-
-**System Status:** Ready for clinical pilot deployment
+🧪 **Research prototype — not for clinical use**
+- Model checkpoint, FastAPI service, and React interface are implemented as a research demo
+- Paper-reported metrics have not been independently reproduced by this repository
+- Not clinically validated, not a medical device, and not FDA-cleared or CE-marked
+- No clinical pilot or deployment is planned or authorized
 
 ---
 
@@ -186,10 +188,12 @@ Our approach balances performance with model efficiency and interpretability.
 ## Limitations & Future Work
 
 ### Current Limitations
-1. Chest X-ray modality only (not CT, ultrasound)
-2. Primarily trained on adult populations
-3. Single time-point analysis (no temporal trends)
-4. Limited explainability beyond heatmaps
+1. Not clinically validated; outputs can be wrong and must not guide patient care
+2. Chest X-ray modality only (not CT, ultrasound)
+3. Primarily trained on adult populations
+4. Single time-point analysis (no temporal trends)
+5. Limited explainability beyond coarse Grad-CAM heatmaps
+6. Label mapping across the two source datasets needs care (see [`DATASET.md`](DATASET.md))
 
 ### Future Enhancements
 1. Multi-modal learning (X-ray + CT + laboratory data)
@@ -219,26 +223,21 @@ Our approach balances performance with model efficiency and interpretability.
 
 ---
 
-## Clinical Deployment Recommendations
+## Research Roadmap (Not Clinical Deployment)
 
-### Phase 1 (Months 1-3): Limited Pilot
-- 2-3 hospital partners
-- All predictions reviewed by radiologist
-- Safety monitoring and documentation
+No clinical deployment or pilot is planned or authorized. If this work were ever to be evaluated clinically, it would first require:
 
-### Phase 2 (Months 3-6): Expanded Deployment
-- 10-15 hospital sites
-- Selective radiologist review (high-uncertainty cases)
-- Outcomes tracking and analysis
+- External, multi-site validation with calibration and subgroup analysis
+- Prospective reader studies with qualified radiologists
+- Evaluation of dataset/label alignment (see [`DATASET.md`](DATASET.md))
+- Regulatory review and clearance (for example FDA 510(k) or equivalent)
+- Prospective safety monitoring under an approved study protocol
 
-### Phase 3 (Months 6+): Widespread Deployment
-- 50+ clinical sites
-- Integrated into clinical workflows
-- Continuous monitoring and updates
+Until then, the system is for research and education only.
 
 ---
 
 **Project Completion Date:** April 12, 2026  
-**System Status:** Production-Ready  
-**Next Steps:** Clinical pilot deployment and regulatory approval (FDA 510(k) pathway)
+**System Status:** Research prototype — not clinically validated, not a medical device  
+**Next Steps:** External validation, peer review, and further research (not clinical deployment)
 

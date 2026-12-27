@@ -67,13 +67,10 @@ The dev server calls `http://localhost:8000` automatically. To point it elsewher
 VITE_API_BASE_URL=https://your-backend.example.com
 ```
 
-Rebuild and publish the bundle after UI changes:
+Rebuild the served bundle after UI changes (`npm run build` writes directly to `clinical_core/webapp/` and clears stale files):
 
 ```bash
-npm run build
-# copy the generated files over the served bundle
-Copy-Item dist\* ..\webapp\ -Recurse -Force      # PowerShell
-# cp -r dist/* ../webapp/                        # bash
+npm run build      # Vite outDir: ../webapp (clinical_core/webapp)
 ```
 
 ---

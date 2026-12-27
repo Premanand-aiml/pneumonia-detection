@@ -19,15 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
--------------------------------------------------------------------------------
-NOTICE
-
-This repository contains a research prototype for educational purposes. It is
-not a medical device and must not be used as the sole basis for a clinical
-decision.
-
-The published paper (docs/research-paper.pdf) is distributed by IRJMETS and
-remains subject to its own copyright and licence terms. The MIT licence above
-applies only to the source code in this repository, not to the paper or to the
-third-party datasets referenced in the documentation.
