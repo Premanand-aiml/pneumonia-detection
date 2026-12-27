@@ -126,7 +126,7 @@ def custom_collate(batch):
 
 def train_focal_loss():
     print("=" * 100)
-    print("FOCAL LOSS TRAINING - CLINICAL GRADE PNEUMONIA DETECTION (OPTION C)")
+    print("FOCAL LOSS TRAINING - PNEUMONIA RECALL EXPERIMENT (OPTION C)")
     print("=" * 100)
     print(f"Start time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
     

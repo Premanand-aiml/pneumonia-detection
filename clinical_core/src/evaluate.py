@@ -231,27 +231,27 @@ def evaluate_model():
     print("=" * 80)
     print(f"✅ Results saved to: {json_path}\n")
     
-    # 10. Clinical Recommendation
+    # 10. Research metric summary (not a clinical readiness assessment)
     print("=" * 80)
-    print("CLINICAL ASSESSMENT")
+    print("RESEARCH METRIC SUMMARY (NOT CLINICAL READINESS)")
     print("=" * 80 + "\n")
     
     if metrics[DISEASE_LABELS[pneumonia_idx]]['recall'] >= 0.85:
-        print("✅ GOOD: Model has >85% sensitivity for pneumonia detection")
-        print("   Can be used for initial screening with radiologist verification")
+        print("✅ High split recall (>85%) for the pneumonia label (research metric only)")
+        print("   Not validated for clinical use; requires external validation")
     elif metrics[DISEASE_LABELS[pneumonia_idx]]['recall'] >= 0.70:
-        print("⚠️  MODERATE: Model has 70-85% sensitivity")
-        print("   Use only as a decision support tool, radiologist must review all cases")
+        print("⚠️  Moderate split recall (70-85%) for the pneumonia label (research metric only)")
+        print("   Research baseline only; not a clinical decision-support tool")
     else:
-        print("❌ POOR: Model sensitivity <70%")
-        print("   NOT suitable for clinical use - risk of missed diagnoses")
+        print("❌ Low split recall (<70%) for the pneumonia label")
+        print("   Not suitable for any clinical use")
     
-    print("\n📋 NEXT STEPS:")
+    print("\n📋 POSSIBLE RESEARCH NEXT STEPS:")
     print("   1. Train for more epochs if recall < 0.8")
     print("   2. Use class weights to penalize missed pneumonia cases")
-    print("   3. Validate on external hospital dataset")
-    print("   4. Consult radiologists for clinical feasibility assessment")
-    print("   5. Implement confidence scoring and uncertainty estimates\n")
+    print("   3. Validate on an external, multi-site dataset")
+    print("   4. Review failure cases with qualified radiologists (research collaboration)")
+    print("   5. Evaluate calibration and uncertainty estimates\n")
 
 if __name__ == "__main__":
     evaluate_model()
