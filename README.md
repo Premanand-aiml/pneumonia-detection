@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🫁 Pneumonia Detection — DenseNet-121 Chest X-Ray Research Prototype
+# 🔬 Pneumonia Detection — DenseNet-121 Chest X-Ray Research Prototype
 
 **15-label chest X-ray research prototype with Grad-CAM attention maps**
 
