@@ -6,6 +6,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://pneumonia-detection-8l1f.onrender.com)
 [![Paper](https://img.shields.io/badge/Paper-IRJMETS%202026-blue?style=for-the-badge)](https://www.irjmets.com/paperdetail.php?paperId=beae9a5e7e0e51ba28a5889f383afa76)
+[![CI](https://github.com/Premanand-aiml/pneumonia-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/Premanand-aiml/pneumonia-detection/actions/workflows/ci.yml)
 
 [![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-DenseNet--121-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
@@ -160,6 +161,17 @@ curl -X POST http://localhost:8000/predict_dicom \
 ```
 
 Two sample radiographs live in [`docs/samples/`](docs/samples) (one normal, one pneumonia) from the public Kaggle dataset.
+
+### Automated smoke tests (CI)
+
+[`tests/test_api.py`](tests/test_api.py) uses only the Python standard library and exercises the running API end to end against the bundled samples: `/health`, 15-label response shape, Grad-CAM output, and threshold behaviour (pneumonia sample flagged, normal sample not flagged).
+
+```bash
+# from clinical_core/, with the API running on port 8000 and ENABLE_CLIP=false
+python tests/test_api.py --url http://localhost:8000
+```
+
+The same suite runs in GitHub Actions on every push via [`.github/workflows/ci.yml`](.github/workflows/ci.yml): it installs CPU-only PyTorch, boots the API with the bundled 39 MB checkpoint, and runs the smoke tests.
 
 ---
 
