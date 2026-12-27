@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🫁 Pneumonia Detection — DenseNet-121 Chest X-Ray AI
+# 🫁 Pneumonia Detection — DenseNet-121 Chest X-Ray Research Prototype
 
 **15-label chest X-ray research prototype with Grad-CAM attention maps**
 
@@ -20,13 +20,13 @@
 
 ## Overview
 
-A full-stack **research prototype** that analyses chest radiographs and returns a **15-label pathology report** with **Grad-CAM explanations**.
+A full-stack **research prototype** that analyses chest radiographs and returns a **15-label score panel** with **Grad-CAM attention maps**.
 
 - **Model:** fine-tuned **DenseNet-121** (15-output multi-label head, 224×224 input)
 - **Sensitivity:** **94.75%** on 3,000 held-out images, *as reported in the co-authored paper* (see [Model performance](#model-performance) for threshold context)
 - **Explainability:** Grad-CAM heatmaps over the image
 - **Inputs:** DICOM (`.dcm`, `.dicom`), PNG, JPG
-- **Outputs:** per-disease sigmoid scores, a heuristic probability-band label, heatmap, downloadable PDF summary
+- **Outputs:** per-label sigmoid scores, a heuristic probability band, Grad-CAM overlay, downloadable PDF summary
 - **UI:** dark-mode React dashboard with single-image and batch (10-image) analysis
 
 > ⚠️ **Research prototype — not a medical device and not clinically validated.** Predictions are statistical model outputs, not diagnoses, and must not be used for clinical decisions.
@@ -269,10 +269,10 @@ For larger instances or other hosts (Cloud Run, Hugging Face Spaces), see [`docs
 ## Roadmap
 
 - [ ] Calibrated per-class thresholds and conformal prediction sets
-- [ ] Paediatric model variant
-- [ ] Temporal comparison of follow-up X-rays
-- [ ] FHIR / DICOMweb integration for hospital PACS
-- [ ] Lightweight ONNX export for edge inference
+- [ ] External multi-site validation with subgroup analysis
+- [ ] Paediatric subgroup evaluation
+- [ ] Grad-CAM validation against radiologist annotations (research collaboration)
+- [ ] Lightweight ONNX export for low-resource research use
 
 ---
 
